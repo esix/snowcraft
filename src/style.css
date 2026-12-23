@@ -1,0 +1,187 @@
+body {
+  margin: 0;
+  background: #202733;
+  color: #cbd5e1;
+  font: 13px/1.4 Arial, sans-serif;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100dvh;
+}
+
+#frame {
+  width: min(100%, calc((100dvh - 10px - 1lh) * 592 / 320));
+  aspect-ratio: 592 / 320;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 45%);
+  background: #fff;
+}
+
+#stage {
+  /* Base widths at ground level, independent of the collision radius. */
+  --snowball-size: 10;
+  --snowball-shadow-size: 10;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+}
+
+#stage > *,
+.hero > *,
+.snowdrift {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Players are drawn in order of depth within their layer. */
+.greeting, .ball-shadow { z-index: 1; }
+.player-shadow { z-index: 2; }
+.hero--fallen { z-index: 3; }
+.hero:not(.hero--fallen) { z-index: 4; }
+.power { z-index: 5; }
+.snowball, .impact { z-index: 6; }
+.play-again { z-index: 7; }
+
+.selection {
+  color: #2177a4;
+}
+
+.selection::before {
+  content: "";
+  position: absolute;
+  inset: 0 9.5% 13%;
+  border: max(1px, 0.25cqw) solid currentColor;
+  border-radius: 50%;
+  mask-image: linear-gradient(#0003, #000 55%);
+}
+
+.selection > span {
+  position: absolute;
+  top: 37.5%;
+  width: 6.5%;
+  height: 12%;
+  background: currentColor;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.selection .arrow-left {
+  left: 0;
+}
+
+.selection .arrow-right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.selection .arrow-down {
+  top: auto;
+  bottom: 0;
+  left: 45%;
+  width: 10%;
+  height: 9%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.power {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--unit);
+}
+
+.power > span {
+  width: calc(100% * 8 / 9);
+  height: calc(2 * var(--unit));
+  background: #04bd04;
+}
+
+.power > span:nth-last-child(-n+2) {
+  background: #029202;
+}
+
+.power > span:first-child:nth-last-child(8) {
+  background: #84b880;
+}
+
+.ground {
+  background-size: 100% 100%;
+}
+
+.snowball,
+.ball-shadow {
+  width: calc(var(--snowball-size) * var(--stage-unit));
+  transform: translate(-50%, -50%) scale(var(--scale));
+}
+
+.ball-shadow {
+  width: calc(var(--snowball-shadow-size) * var(--stage-unit));
+}
+
+.player-shadow {
+  mix-blend-mode: multiply;
+}
+
+.greeting {
+  inset: 0;
+  display: grid;
+  place-content: center;
+  white-space: nowrap;
+  color: #016799;
+  font: 4.3cqw/1 "Times New Roman", Times, serif;
+}
+
+.play-again {
+  right: 0;
+  bottom: 0;
+  width: calc(100% * 80 / 592);
+  height: calc(100% * 22 / 320);
+  border: none;
+  padding: 0 2.87cqw 0 0;
+  background: transparent;
+  color: #016799;
+  font: bold 1.7cqw/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.play-again::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 2.87cqw;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #016799 50%, #000 50%);
+}
+
+.play-again:hover,
+.play-again:focus-visible {
+  text-decoration: underline;
+}
+
+#stage [data-player],
+#stage .play-again {
+  pointer-events: auto;
+}
+
+#stage:not([data-dragging]) [data-player] {
+  cursor: grab;
+}
+
+body:has(#stage[data-dragging]) {
+  cursor: grabbing;
+}
+
+#note {
+  padding: 0 12px;
+  text-align: center;
+  opacity: .7;
+}
