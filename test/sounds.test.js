@@ -23,8 +23,11 @@ function setupAudio(t) {
   });
   globalThis.AudioContext = class {
     state = "running";
+    currentTime = 0;
     createDynamicsCompressor() { return { threshold: {}, knee: {}, connect: node => node }; }
-    createGain() { return { gain: {}, connect() {} }; }
+    createGain() {
+      return { gain: { setTargetAtTime(value) { this.value = value; } }, connect() {} };
+    }
     async decodeAudioData(src) { return { src }; }
     createBufferSource() {
       return {
@@ -38,6 +41,43 @@ function setupAudio(t) {
   };
   return { mixer: new SoundMixer(), sources, request };
 }
+
+test("volume changes apply to all active sounds and mute restores the last level", async t => {
+  const { mixer, sources } = setupAudio(t);
+  await Promise.all([mixer.play(sounds.hit), mixer.play(sounds.fullThrow)]);
+  const gain = mixer.master.gain;
+  assert.equal(gain.value, 0.6);
+  mixer.volume = 40;
+  assert.equal(gain.value, 0.24);
+  mixer.muted = true;
+  assert.equal(mixer.volume, 0);
+  assert.equal(gain.value, 0);
+  await mixer.play(sounds.step);
+  assert.equal(sources.length, 2);
+  assert.ok(sources.every(source => !source.stopped));
+  mixer.muted = false;
+  assert.equal(mixer.volume, 40);
+  assert.equal(gain.value, 0.24);
+});
+
+test("volume can be set before startup and moving away from zero enables sound", async t => {
+  const { mixer } = setupAudio(t);
+  mixer.volume = 25;
+  mixer.volume = 0;
+  assert.ok(mixer.muted);
+  await mixer.play(sounds.step);
+  assert.equal(mixer.context, undefined);
+  mixer.muted = false;
+  await mixer.play(sounds.step);
+  assert.equal(mixer.master.gain.value, 0.15);
+  mixer.muted = true;
+  mixer.volume = 50;
+  assert.equal(mixer.muted, false);
+  assert.equal(mixer.master.gain.value, 0.3);
+  mixer.stop();
+  mixer.init();
+  assert.equal(mixer.master.gain.value, 0.3);
+});
 
 test("overlapping effects share decoded clips but finish independently", async t => {
   const { mixer, sources, request } = setupAudio(t);

@@ -1,3 +1,6 @@
+// Keep the same headroom at 100% as when the mixer had a fixed output level.
+const MAX_GAIN = 0.6;
+
 async function loadClip(context, src) {
   const response = await fetch(src);
   if (!response.ok) throw new Error(`Sound request failed (${response.status})`);
@@ -5,9 +8,32 @@ async function loadClip(context, src) {
 }
 
 export class SoundMixer {
-  muted = false;
+  #level = 100;
+  #muted = false;
   clips = new Map();
   active = new Map();
+
+  get volume() {
+    return this.#muted ? 0 : this.#level;
+  }
+
+  set volume(percent) {
+    if (!Number.isFinite(percent)) return;
+    const level = Math.min(100, Math.max(0, Math.round(percent)));
+    // Moving the slider to zero keeps the last audible setting for unmute.
+    if (level > 0) this.#level = level;
+    this.muted = level === 0;
+  }
+
+  get muted() {
+    return this.#muted;
+  }
+
+  set muted(value) {
+    this.#muted = Boolean(value);
+    // Smooth the change to avoid clicks, including during an active sound.
+    this.master?.gain.setTargetAtTime(MAX_GAIN * this.volume / 100, this.context.currentTime, 0.005);
+  }
 
   init() {
     if (this.context || !globalThis.AudioContext) return;
@@ -18,9 +44,9 @@ export class SoundMixer {
     this.output = context.createDynamicsCompressor();
     this.output.threshold.value = -8;
     this.output.knee.value = 8;
-    const volume = context.createGain();
-    volume.gain.value = 0.6;
-    this.output.connect(volume).connect(context.destination);
+    this.master = context.createGain();
+    this.master.gain.value = MAX_GAIN * this.volume / 100;
+    this.output.connect(this.master).connect(context.destination);
   }
 
   unlock() {
@@ -75,5 +101,6 @@ export class SoundMixer {
     this.context?.close();
     this.context = null;
     this.output = null;
+    this.master = null;
   }
 }

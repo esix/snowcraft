@@ -36,7 +36,7 @@ export const impactFrames = [
 ];
 
 export const titles = {
-  greeting: "Happy Holidays from Nicholson NY",
+  greeting: "Happy Holidays",
   intro: "Season’s Greetings",
   bonus: "Bonus Round"
 };

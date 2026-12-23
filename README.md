@@ -78,6 +78,10 @@ In `src/assets/sprites/`, `background.png` is the field background. The
 
 ## Sound
 
+Use the slider beside the instructions to adjust the game volume. Click the
+speaker to mute or restore the previous volume. The browser remembers both
+settings between visits when local storage is available.
+
 Sound effects are stored as FLAC files in `src/assets/sounds/`. The Web Audio
 mixer in `src/audio.js` decodes each clip on first use. Each play uses its own
 source, so even two throws of the same strength can overlap. The team shares

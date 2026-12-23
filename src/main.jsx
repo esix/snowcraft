@@ -4,6 +4,7 @@ import { ground, impactFrames, playerShadow, powerBounds, selectionBounds, stage
 import { SnowCraftGame } from "./game.js";
 import { playerLayout } from "./playerSprites.js";
 import { gameFrame } from "./view.js";
+import { VolumeControls, restoreVolume } from "./VolumeControls.jsx";
 import { snowdrifts, snowHeight } from "./snowdrifts.js";
 import red from "./assets/players/red.webp";
 import green from "./assets/players/green.webp";
@@ -187,7 +188,11 @@ function stagePoint(event) {
 }
 
 function SnowCraft() {
-  const [game] = useState(() => new SnowCraftGame());
+  const [game] = useState(() => {
+    const game = new SnowCraftGame();
+    restoreVolume(game.sound);
+    return game;
+  });
   const frame = useGameFrame(game);
 
   // Switching windows can interrupt a drag without a final pointer event.
@@ -263,7 +268,10 @@ function SnowCraft() {
           )}
         </div>
       </div>
-      <div id="note">Hold a red player to drag and charge. Release to throw. Full power clears snowdrifts.</div>
+      <footer>
+        <span id="note">Hold a red player to drag and charge. Release to throw. Full power clears snowdrifts.</span>
+        <VolumeControls sound={game.sound} />
+      </footer>
     </>
   );
 }
